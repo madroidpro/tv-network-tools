@@ -1,0 +1,26 @@
+# Gradle
+.gradle/
+build/
+app/build/
+local.properties
+
+# Android
+*.apk.idsig
+output-metadata.json
+.cxx/
+
+# IDE
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Keystores - never commit signing material
+*.jks
+*.keystore
+keystore.properties

@@ -1,0 +1,40 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.tvtools.wifiwatchdog'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.tvtools.wifiwatchdog'
+        minSdk 21
+        // CRITICAL: targetSdk must stay <= 28.
+        // Android 10 (Q) made WifiManager.setWifiEnabled() a no-op that always
+        // returns false -- but only for apps that TARGET Q or higher. Apps
+        // targeting 28 or lower keep the legacy behaviour. That carve-out is the
+        // entire reason this watchdog can heal Wi-Fi without root.
+        // Raising this value will silently break auto-healing.
+        targetSdk 28
+        versionCode 3
+        versionName '1.2'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            // Sideloaded over ADB, never published: debug key keeps installs simple.
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}

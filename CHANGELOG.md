@@ -1,0 +1,51 @@
+# Changelog
+
+All notable changes to this project are documented here.
+Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [1.2] - 2025-10-23
+
+### Added
+- Live media state shown on the status screen.
+
+### Fixed
+- Cosmetic `<unknown ssid>` display. Android only reveals the SSID to apps holding a
+  location permission; rather than request one, the UI now shows "connected".
+
+## [1.1]
+
+### Added
+- **Media guard.** `AudioManager.isMusicActive()` now vetoes a repair. If audio is
+  playing, packets are flowing, so a "no internet" verdict must be wrong — this makes it
+  impossible for a false positive to interrupt playback.
+
+### Fixed
+- **Capability probe had a side effect.** It called `setWifiEnabled(true)`
+  unconditionally, silently re-enabling Wi-Fi the user had deliberately turned off. It
+  now returns "unknown" when Wi-Fi is off and never changes radio state.
+- **Monitoring loop could fail to start.** `onStartCommand` returned early when the
+  first intent received was `ACTION_HEAL_NOW`, so the loop was never scheduled. The loop
+  now starts unconditionally before any intent-specific branching.
+
+## [1.0]
+
+Initial release.
+
+### Added
+- 60-second monitoring loop in a foreground service, classifying the connection as
+  `OK` / `WIFI OFF` / `DISCONNECTED` / `NO INTERNET`.
+- Active internet probing that ignores `NET_CAPABILITY_VALIDATED`, since that flag is
+  precisely what lies during this bug.
+- Automatic repair by cycling the Wi-Fi radio, using the `targetSdk ≤ 28` carve-out that
+  preserves legacy `setWifiEnabled()` behaviour — no root required.
+- Runtime capability probe logging whether the framework permits radio control.
+- Boot persistence via `BootReceiver`, plus a repeating `AlarmReceiver` as a backstop.
+- On-TV status UI with a Repair-now button and a scrollable log.
+- Persistent 64 KB file log that survives reboots and upgrades, readable on the device.
+
+### Fixed during development
+- **Probe chaining caused false positives.** The HTTP check was gated behind a TCP
+  connect to port 53. Some routers block outbound port 53, so on those networks the app
+  declared "no internet" on a healthy device and toggled the radio needlessly. Probes
+  are now fully independent and OR'd.
+- Raised the strike threshold from 3 to 5 consecutive failures.
