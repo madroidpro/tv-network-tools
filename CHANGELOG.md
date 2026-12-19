@@ -3,6 +3,18 @@
 All notable changes to this project are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.3] - 2026-12-19
+
+### Added
+- **Fast path for a switched-off radio.** When Wi-Fi is found *off* (not merely
+  without internet), the app re-checks after 20 s and switches it back on after two
+  consecutive "off" checks — typically within 20–80 s instead of ~5 minutes. Turning
+  the radio on cannot interrupt playback, so this path skips the 5-strike wait, the
+  cooldown and the media guard, and never toggles a working radio.
+- Motivation: on Android 9 sticks (Broadcom `dhd` driver) the Wi-Fi firmware can crash
+  repeatedly. Android restarts it, but after 2 restarts in an hour it gives up and
+  leaves Wi-Fi **off**.
+
 ## [1.2] - 2025-10-23
 
 ### Added

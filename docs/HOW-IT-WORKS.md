@@ -108,6 +108,14 @@ with five independent checks:
 
 ## Repair
 
+**Fast path — radio switched off.** If the radio is *off* rather than up-but-broken, the
+app re-checks after 20 s and, if it is still off, just switches it on. No toggle, no
+cooldown, no media veto: turning a dead radio on cannot interrupt anything. This exists
+because Android 9's `SelfRecovery` restarts a crashed Wi-Fi driver at most twice an hour
+and then leaves Wi-Fi disabled — a common failure on cheap Broadcom-based sticks.
+
+**Normal path — radio on, no internet:**
+
 ```
 5 consecutive failures (~5 min)
         │
@@ -187,6 +195,8 @@ Key constants in `WatchdogService.java`:
 CHECK_INTERVAL_MS    = 60_000;      // check every minute
 STRIKES_BEFORE_HEAL  = 5;           // ~5 minutes before acting
 HEAL_COOLDOWN_MS     = 600_000;     // 10 minutes between repair cycles
+RADIO_OFF_CHECK_MS   = 20_000;      // re-check interval while the radio is off
+RADIO_OFF_STRIKES    = 2;           // "off" checks before switching it back on
 ```
 
 ## Bugs found during development

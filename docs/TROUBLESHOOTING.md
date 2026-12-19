@@ -86,7 +86,8 @@ Any single reachable endpoint is enough to count as healthy.
 Work through:
 
 1. **Is the watchdog ON?** Check the TV screen — the master switch may be off.
-2. **Did it have time?** It needs 5 consecutive failures, about 5 minutes.
+2. **Did it have time?** It needs 5 consecutive failures, about 5 minutes. (If Wi-Fi was
+   switched *off*, it acts faster — within about a minute.)
 3. **Was media playing?** The media guard vetoes repairs while audio is flowing. The log
    will show the deferral.
 4. **Was it in cooldown?** After a repair cycle it waits 10 minutes.

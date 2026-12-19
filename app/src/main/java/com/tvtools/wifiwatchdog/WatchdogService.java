@@ -43,10 +43,22 @@ public class WatchdogService extends Service {
     /** Minimum gap between repair cycles, to avoid thrashing the radio. */
     private static final long HEAL_COOLDOWN_MS = 10 * 60_000L;
 
+    /**
+     * Fast path for a switched-off radio. "Wi-Fi off" is unambiguous and turning
+     * it back on cannot interrupt anything, so it needs neither the 5-strike
+     * wait, the cooldown nor the media veto. Two checks 20 s apart (repair within
+     * 20-80 s of the drop) still give the framework's own driver-restart a chance
+     * to finish first; Android 9 gives up and leaves Wi-Fi off after 2 such
+     * restarts per hour.
+     */
+    private static final long RADIO_OFF_CHECK_MS = 20_000L;
+    private static final int RADIO_OFF_STRIKES = 2;
+
     private volatile boolean running;
     private Thread worker;
     private PowerManager.WakeLock wakeLock;
     private int strikes;
+    private int radioOffStrikes;
     private long lastHealAt;
 
     public static void start(Context c) {
@@ -110,7 +122,7 @@ public class WatchdogService extends Service {
             } catch (Throwable t) {
                 Healer.log(this, "loop error: " + t);
             }
-            Healer.sleep(CHECK_INTERVAL_MS);
+            Healer.sleep(radioOffStrikes > 0 ? RADIO_OFF_CHECK_MS : CHECK_INTERVAL_MS);
         }
     }
 
@@ -122,6 +134,7 @@ public class WatchdogService extends Service {
                 Healer.log(this, "recovered on its own after " + strikes + " bad check(s)");
             }
             strikes = 0;
+            radioOffStrikes = 0;
             updateNotification("Wi-Fi OK - " + Healer.ssid(this));
             return;
         }
@@ -129,8 +142,33 @@ public class WatchdogService extends Service {
         // Respect the user's choice to leave Wi-Fi switched off.
         if (state == Healer.STATE_WIFI_OFF
                 && !prefs(this).getBoolean(KEY_FIX_RADIO_OFF, true)) {
+            radioOffStrikes = 0;
             updateNotification("Wi-Fi off (auto-fix disabled)");
             return;
+        }
+
+        if (state == Healer.STATE_WIFI_OFF) {
+            radioOffStrikes++;
+            Healer.log(this, "radio off " + radioOffStrikes + "/" + RADIO_OFF_STRIKES);
+            if (radioOffStrikes < RADIO_OFF_STRIKES) {
+                updateNotification("Wi-Fi off (" + radioOffStrikes + "/" + RADIO_OFF_STRIKES + ")");
+                return;
+            }
+            radioOffStrikes = 0;
+            boolean ok = Healer.enableWifi(this);
+            Healer.log(this, "--- fast repair --- radio was off; enable accepted=" + ok);
+            if (ok) {
+                strikes = 0;
+                SharedPreferences.Editor e = prefs(this).edit();
+                e.putLong(KEY_LAST_HEAL, System.currentTimeMillis());
+                e.putInt(KEY_HEAL_COUNT, prefs(this).getInt(KEY_HEAL_COUNT, 0) + 1);
+                e.apply();
+                updateNotification("Wi-Fi switched back on");
+                return;
+            }
+            // Radio control refused: fall through to the normal strike path.
+        } else {
+            radioOffStrikes = 0;
         }
 
         strikes++;

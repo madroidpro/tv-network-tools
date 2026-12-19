@@ -77,6 +77,9 @@ TCP connect 8.8.8.8:443
 TCP connect 8.8.8.8:53
 ```
 
+If Wi-Fi is found **switched off** (e.g. Android gave up after repeated driver crashes),
+it simply switches it back on after two checks 20 s apart — usually within a minute.
+
 If **5 consecutive checks** fail (≈5 minutes), it cycles the Wi-Fi radio, waits for the
 saved network to re-associate, and re-probes. Up to 3 attempts with increasing settle
 time, then a 10-minute cooldown so it can never thrash.
