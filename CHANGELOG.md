@@ -3,6 +3,15 @@
 All notable changes to this project are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+- `AGENTS.md`: instructions for AI coding agents (hard rules, build, TV setup playbook,
+  release checklist), plus `CLAUDE.md` and `.github/copilot-instructions.md` pointers.
+
+### Fixed
+- Docs now say `REFUSED` (what the app actually logs) instead of `BLOCKED`.
+
 ## [2.0.1] - 2026-12-26
 
 ### Changed

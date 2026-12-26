@@ -136,7 +136,7 @@ adb -s 192.168.1.50:38939 logcat -s TvWifiWatchdog
 ```
 
 You should see a `capability probe` line. **`radio control ALLOWED` means you are good.**
-If it says `BLOCKED`, auto-repair will not work on that device — please
+If it says `REFUSED`, auto-repair will not work on that device — please
 [open an issue](../../issues) with your model and OS version.
 
 To prove the repair path end-to-end, press **Repair now** on the TV. Wi-Fi will cycle

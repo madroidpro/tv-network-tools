@@ -5,16 +5,17 @@ case it helps others with the same problem.
 
 ## The most useful contribution: test reports
 
-This is confirmed working on a **Chromecast with Google TV (4K), Android 14**. It should
+This is confirmed working on a **Chromecast with Google TV (4K), Android 14** and a
+**Nokia Android TV Stick (SDMC), Android 9**. It should
 work on other Android TV / Google TV hardware, but that is untested.
 
 If you try it elsewhere, please [open an issue](../../issues) with:
 
 - device model and Android version (**Settings → System → About**)
-- the `capability probe` line from the log — `ALLOWED` or `BLOCKED`
+- the `capability probe` line from the log — `ALLOWED` or `REFUSED`
 - whether a repair actually restored the connection
 
-**`BLOCKED` reports are just as valuable as working ones.** They tell us where Google has
+**`REFUSED` reports are just as valuable as working ones.** They tell us where Google has
 closed the `targetSdk ≤ 28` carve-out.
 
 ## Reporting bugs

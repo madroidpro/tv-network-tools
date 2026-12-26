@@ -45,7 +45,7 @@ Or install a sideload-friendly launcher (e.g. *TV App Repo*, *Projectivy*, *FLau
 
 ## Running
 
-### `capability probe: radio control BLOCKED`
+### `capability probe: radio control REFUSED`
 
 The `targetSdk ≤ 28` carve-out is not working on your device. Either:
 
@@ -61,7 +61,7 @@ adb -s <ip>:<port> shell dumpsys package com.tvtools.wifiwatchdog | grep targetS
 ```
 
 Must print `targetSdk=28`. Please [open an issue](../../issues) with your device model
-and OS version if it is 28 and you still see `BLOCKED` — that is valuable data.
+and OS version if it is 28 and you still see `REFUSED` — that is valuable data.
 
 ### It toggled Wi-Fi when the internet was fine
 

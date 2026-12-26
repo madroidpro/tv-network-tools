@@ -66,7 +66,7 @@ capability probe: radio control ALLOWED
 
 `setWifiEnabled()` returns a boolean, so the app can tell whether the call was honoured
 or silently dropped. If a future Android release closes this carve-out, the probe will
-report `BLOCKED` and the app will say so instead of pretending to work.
+report `REFUSED` and the app will say so instead of pretending to work.
 
 The probe is careful never to change your radio state as a side effect. If Wi-Fi is
 currently off it returns *unknown* rather than switching it on — an early version
@@ -216,6 +216,7 @@ If step 1 or the first lookup fails, the previous mode and host are restored.
 | `PrivateDns.java` | Read and write Private DNS, validation and the ad-block test |
 | `BootReceiver.java` | Restart after boot or app upgrade |
 | `AlarmReceiver.java` | Periodic resurrection backstop |
+| `tools/make_icons.py` | Generates the launcher icons (`mipmap-*`) and TV banner (`drawable-*/banner.png`); run with `--font` pointing to Roboto |
 
 Key constants in `WatchdogService.java`:
 

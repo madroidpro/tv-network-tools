@@ -140,11 +140,11 @@ That is the entire mechanism. There is:
 - ✅ just the public `WifiManager` API and the ordinary `CHANGE_WIFI_STATE` permission
 
 The app verifies this at runtime on first launch and logs
-`capability probe: radio control ALLOWED` (or `BLOCKED`) so you know immediately whether
+`capability probe: radio control ALLOWED` (or `REFUSED`) so you know immediately whether
 the carve-out still works on your device.
 
 > **Heads-up for the future:** Google could close this carve-out in a later Android
-> release. If `capability probe` ever logs `BLOCKED`, auto-repair will not work on that
+> release. If `capability probe` ever logs `REFUSED`, auto-repair will not work on that
 > device and the app will say so rather than pretending.
 
 Because it can only *cycle the radio*, it cannot enter a password or switch networks —
@@ -283,12 +283,20 @@ probes listed above, no accounts.
 | [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) | Common problems and fixes |
 | [CHANGELOG.md](CHANGELOG.md) | Version history |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to help |
+| [AGENTS.md](AGENTS.md) | Instructions for AI coding agents: rules, build, and a step-by-step TV setup playbook |
+
+## Setting up with an AI agent
+
+If you use an AI coding agent (GitHub Copilot, Claude Code, Codex, Cursor…), open this repo
+and ask it to *"install TV Network Tools on my TV at <ip>"*. [`AGENTS.md`](AGENTS.md) gives it
+the full playbook: pairing over Wireless debugging, installing, granting the DNS permission
+and verifying. You only need to enable Developer options and read out the pairing code.
 
 ## Contributing
 
 Issues and pull requests are welcome — especially **test reports from other devices**.
 If you try this on hardware not listed above, please open an issue with your model, OS
-version, and whether the capability probe said `ALLOWED` or `BLOCKED`. See
+version, and whether the capability probe said `ALLOWED` or `REFUSED`. See
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
