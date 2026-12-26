@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# install.sh -- deploy the TV Wi-Fi Watchdog to an Android TV / Google TV device.
+# install.sh -- deploy TV Network Tools (Wi-Fi watchdog + ad-blocking DNS) to an
+# Android TV / Google TV device.
 #
 #   ./scripts/install.sh 192.168.1.50:5555
 #
@@ -37,7 +38,7 @@ fi
 
 # Prefer a freshly built APK; fall back to the prebuilt one shipped in the repo.
 BUILT="$ROOT/app/build/outputs/apk/release/app-release.apk"
-PREBUILT="$HERE/wifi-watchdog.apk"
+PREBUILT="$HERE/tv-network-tools.apk"
 if [ -f "$BUILT" ]; then
     APK="$BUILT"
     echo "==> using freshly built APK"
@@ -85,6 +86,13 @@ if [ "${TSDK:-}" != "28" ]; then
     echo "    See docs/HOW-IT-WORKS.md for why this matters."
 fi
 
+echo "==> granting WRITE_SECURE_SETTINGS (for the ad-blocking DNS switch)"
+if "$ADB" -s "$HOST" shell pm grant "$PKG" android.permission.WRITE_SECURE_SETTINGS </dev/null 2>&1; then
+    echo "    granted"
+else
+    echo "    WARNING: grant failed. The watchdog works; the DNS card stays read-only."
+fi
+
 echo "==> starting the watchdog"
 "$ADB" -s "$HOST" shell am start -n "$PKG/.MainActivity" </dev/null >/dev/null 2>&1
 sleep 6
@@ -102,8 +110,8 @@ cat <<EOF
 
 Done.
 
-On the TV, open "Wi-Fi Watchdog" from the apps list. Press "Start watchdog" and
-make sure "Auto-on" is ON so it comes back after a reboot.
+On the TV, open "TV Network Tools" from the apps list. Make sure "Watchdog" and
+"Turn Wi-Fi back on" are ON. Pick "AdGuard" under Ad-blocking DNS if you want it.
 
 Watch what it is doing:
   $ADB -s $HOST logcat -s TvWifiWatchdog

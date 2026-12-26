@@ -28,7 +28,7 @@ A build signed with a different key is already installed:
 
 ```sh
 adb -s <ip>:<port> uninstall com.tvtools.wifiwatchdog
-adb -s <ip>:<port> install -r scripts/wifi-watchdog.apk
+adb -s <ip>:<port> install -r scripts/tv-network-tools.apk
 ```
 
 ### I can't find the app on the TV
@@ -99,7 +99,7 @@ Work through:
 
 ### It didn't restart after a reboot
 
-Make sure **Auto-on** is ON in the app.
+Make sure the **Watchdog** row shows **ON** in the app.
 
 Some devices suppress `BOOT_COMPLETED` for apps that have never been launched by the
 user, or that are under battery/startup restrictions. Open the app once manually after

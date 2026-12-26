@@ -88,7 +88,8 @@ Using the helper script (recommended — it also verifies the install):
 Or manually:
 
 ```sh
-adb -s 192.168.1.50:38939 install -r scripts/wifi-watchdog.apk
+adb -s 192.168.1.50:38939 install -r scripts/tv-network-tools.apk
+adb -s 192.168.1.50:38939 shell pm grant com.tvtools.wifiwatchdog android.permission.WRITE_SECURE_SETTINGS
 ```
 
 The script will confirm:
@@ -96,11 +97,13 @@ The script will confirm:
 - the APK installed,
 - `targetSdk` is still **28** (required for radio control — see
   [HOW-IT-WORKS.md](HOW-IT-WORKS.md)),
-- the framework reports `radio control ALLOWED`.
+- the framework reports `radio control ALLOWED`,
+- the DNS permission (`WRITE_SECURE_SETTINGS`) was granted. This is optional; only the
+  ad-blocking DNS card needs it.
 
 ## 7. Start it on the TV
 
-Open **Wi-Fi Watchdog** from the TV's apps list.
+Open **TV Network Tools** from the TV's apps list.
 
 > Can't find it? Some launchers hide sideloaded apps. Launch it from your computer:
 > ```sh
@@ -110,15 +113,17 @@ Open **Wi-Fi Watchdog** from the TV's apps list.
 
 You will see:
 
-- current status and Wi-Fi state
-- **Watchdog: ON / OFF** — the master switch
-- **Auto-on** — restart automatically after a reboot (leave this ON)
-- **Repair now** — force a radio cycle immediately
-- **Wi-Fi settings** — jump to system Wi-Fi settings
-- **Refresh** — re-check right now
-- a scrollable log of everything it has done
+- **Wi-Fi Watchdog** card
+  - **Watchdog: ON / OFF**: the master switch. It also restarts the watchdog after reboots.
+  - **Turn Wi-Fi back on: ON / OFF**: re-enables Wi-Fi if the radio switches itself off.
+  - **Repair now**: force a radio cycle immediately.
+  - **Wi-Fi settings**: jump to the system Wi-Fi settings.
+- **Ad-blocking DNS** card: **Off / AdGuard / AdGuard Family**, plus a **Test** button.
+- **Status** panel: network state, band and link speed, signal, repairs and the
+  activity log (newest first).
 
-**Press "Start watchdog" and make sure "Auto-on" is ON.** That's it.
+**Make sure both watchdog rows show ON.** That's it. Pick a DNS option if you want
+ad blocking.
 
 ## 8. Verify it is working
 

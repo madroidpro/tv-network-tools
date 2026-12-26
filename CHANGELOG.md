@@ -3,6 +3,25 @@
 All notable changes to this project are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [2.0] - 2026-12-26
+
+### Added
+- **Ad-blocking DNS.** One-press switch between router DNS, AdGuard and AdGuard Family
+  using Android's system-wide Private DNS (DNS-over-TLS). It survives reconnects and
+  reboots, rolls back automatically if the provider is unreachable, and has a **Test**
+  button that shows whether an ad domain is blocked. It needs `WRITE_SECURE_SETTINGS`,
+  which is granted once over ADB (`install.sh` does this).
+- `uninstall.sh` resets Private DNS to Automatic before removing the app.
+
+### Changed
+- Renamed to **TV Network Tools**. The package name is unchanged, so updates install in
+  place and keep their settings.
+- New remote-friendly UI: cards with large focus rings, ON/OFF pills, a header status
+  chip, a status panel showing band, link speed and signal quality, and the activity
+  log newest first.
+- The capability-probe line is logged once per screen visit instead of on every refresh.
+- The prebuilt APK is now `scripts/tv-network-tools.apk`.
+
 ## [1.3] - 2026-12-19
 
 ### Added

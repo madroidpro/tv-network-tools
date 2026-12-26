@@ -40,6 +40,6 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: wifi-watchdog-apk
+          name: tv-network-tools-apk
           path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error

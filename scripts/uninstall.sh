@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# uninstall.sh -- remove the TV Wi-Fi Watchdog from a device.
+# uninstall.sh -- remove TV Network Tools from a device.
 #
 #   ./scripts/uninstall.sh 192.168.1.50:5555
 #
-# The app modifies no system settings, so nothing is left behind.
+# If the ad-blocking DNS was on, Private DNS is first reset to Automatic so the TV
+# is not left pointing at AdGuard.
 
 set -uo pipefail
 
@@ -29,10 +30,13 @@ if ! "$ADB" -s "$HOST" shell echo ok </dev/null >/dev/null 2>&1; then
     exit 1
 fi
 
+echo "==> resetting Private DNS to Automatic"
+"$ADB" -s "$HOST" shell settings put global private_dns_mode opportunistic </dev/null >/dev/null 2>&1
+
 echo "==> stopping the service"
 "$ADB" -s "$HOST" shell am force-stop "$PKG" </dev/null >/dev/null 2>&1
 
 echo "==> uninstalling"
 "$ADB" -s "$HOST" uninstall "$PKG" </dev/null 2>&1 | tail -1
 
-echo "Done. No system settings were changed, so nothing is left behind."
+echo "Done. Nothing is left behind."

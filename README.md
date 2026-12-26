@@ -1,7 +1,10 @@
-# TV Wi-Fi Watchdog
+# TV Network Tools
 
-**Automatically recovers your Android TV / Google TV device when Wi-Fi silently dies —
-entirely on the device, with no computer, no root, and no subscription.**
+**Automatically recovers your Android TV / Google TV device when Wi-Fi silently dies, and
+switches the whole TV to ad-blocking DNS with one press. Everything runs on the device,
+with no computer, no root and no subscription.**
+
+![TV Network Tools on a TV](docs/screenshot.png)
 
 If you own a **Chromecast with Google TV** you have probably met this bug: the stream
 freezes, the device still claims it is connected to Wi-Fi, but nothing loads. The only
@@ -26,6 +29,7 @@ about five minutes — usually before you have found the remote.
 
 - [Why this exists](#why-this-exists)
 - [What it does](#what-it-does)
+- [Ad-blocking DNS](#ad-blocking-dns)
 - [Does it work without root?](#does-it-work-without-root)
 - [Quick start](#quick-start)
 - [Building from source](#building-from-source)
@@ -84,9 +88,31 @@ If **5 consecutive checks** fail (≈5 minutes), it cycles the Wi-Fi radio, wait
 saved network to re-associate, and re-probes. Up to 3 attempts with increasing settle
 time, then a 10-minute cooldown so it can never thrash.
 
-It also puts a **status screen on the TV itself** (status, live Wi-Fi state, a "Repair
-now" button, and a scrollable log) so you can see what it has been doing without
-plugging in a computer.
+It also puts a **control screen on the TV itself** (watchdog switches, "Repair now",
+the DNS switch, live network status with band and signal, and the activity log) so you
+can see what it has been doing without plugging in a computer.
+
+## Ad-blocking DNS
+
+The second card on the screen sets Android's system-wide **Private DNS**
+(DNS-over-TLS, Android 9+):
+
+| Option | DNS server |
+|---|---|
+| **Off** | the router's DNS (Android default, "Automatic") |
+| **AdGuard** | `dns.adguard-dns.com`: blocks ads and trackers |
+| **AdGuard Family** | `family.adguard-dns.com`: also blocks adult sites and forces SafeSearch |
+
+Unlike DNS typed into a Wi-Fi network's settings, Private DNS is global, so it **survives
+Wi-Fi reconnects, DHCP changes and reboots**. After you switch it on, the app waits for
+Android to validate the encrypted connection and resolves a test domain. If that fails
+(for example, the network blocks port 853), it **rolls back automatically** so the TV
+is never left without DNS. **Test** shows whether a known ad domain is blocked.
+
+Writing this setting needs `WRITE_SECURE_SETTINGS`, which `install.sh` grants once
+over ADB. Without it the watchdog still works and the DNS card shows the command to run.
+DNS can't block ads inside YouTube, because they come from the same servers as the
+videos.
 
 ## Does it work without root?
 
@@ -141,11 +167,17 @@ adb connect 192.168.1.50:38939
 ./scripts/install.sh 192.168.1.50:38939
 ```
 
-Then open **Wi-Fi Watchdog** from the TV's apps list and press **Start watchdog**.
+Then open **TV Network Tools** from the TV's apps list. The watchdog is already ON; pick
+**AdGuard** under Ad-blocking DNS if you want it.
 Full walkthrough with screenshots of each menu: **[docs/INSTALL.md](docs/INSTALL.md)**.
 
-Prefer not to build? Grab `wifi-watchdog.apk` from the
-[Releases](../../releases) page and `adb install -r wifi-watchdog.apk`.
+Prefer not to build? Grab `tv-network-tools.apk` from the
+[Releases](../../releases) page, then:
+
+```sh
+adb install -r tv-network-tools.apk
+adb shell pm grant com.tvtools.wifiwatchdog android.permission.WRITE_SECURE_SETTINGS
+```
 
 ## Building from source
 
@@ -237,6 +269,8 @@ probes listed above, no accounts.
 - **Router-level problems are out of scope.** This targets the specific client-side bug
   where the device believes it is online but is not.
 - **Battery/standby:** irrelevant for mains-powered TV devices, which is the target.
+- **The package name is still `com.tvtools.wifiwatchdog`** so existing installs upgrade
+  in place and keep their settings.
 
 ## Documentation
 

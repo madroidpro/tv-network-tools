@@ -179,13 +179,41 @@ answer "did it misfire while I was asleep?" without a computer attached.
   network name. A cosmetic cost for not demanding an invasive permission.
 - No system settings are modified — only the Wi-Fi radio is toggled.
 
+## Ad-blocking DNS (Private DNS)
+
+Android 9 added system-wide DNS-over-TLS, stored in two global settings:
+
+```
+private_dns_mode       off | opportunistic (default, "Automatic") | hostname (strict)
+private_dns_specifier  e.g. dns.adguard-dns.com
+```
+
+`ConnectivityService` observes both keys and applies them to every network immediately.
+That is why the setting survives reconnects, unlike per-network static DNS.
+
+Normal apps can't write `Settings.Global`. `WRITE_SECURE_SETTINGS` is a *development*
+permission, though, so `adb shell pm grant` can give it to a sideloaded app. The grant
+survives reboots and upgrades and is revoked on uninstall. Many Google TV builds hide
+the Private DNS screen, which makes this the only on-screen way to change it.
+
+Strict mode has no fallback: if the provider can't be reached, every lookup fails. So
+after switching, `PrivateDns.test()`:
+
+1. polls `LinkProperties.getPrivateDnsServerName()` for up to 15 s until Android reports
+   that host as validated and active;
+2. resolves `www.google.com` (must succeed) and `doubleclick.net` (AdGuard answers
+   `0.0.0.0`, which proves blocking works).
+
+If step 1 or the first lookup fails, the previous mode and host are restored.
+
 ## Source layout
 
 | File | Responsibility |
 |---|---|
 | `Healer.java` | All detection and repair logic: `probeInternet()`, `diagnose()`, `canControlRadio()`, `mediaPlaying()`, `heal()`, `toggleWifi()`, file logging |
 | `WatchdogService.java` | Foreground service, the 60-second loop, strike counting, cooldown, media veto |
-| `MainActivity.java` | On-TV UI, built programmatically (no XML layout) |
+| `MainActivity.java` | On-TV UI (two cards plus status panel), built programmatically (no XML layout) |
+| `PrivateDns.java` | Read and write Private DNS, validation and the ad-block test |
 | `BootReceiver.java` | Restart after boot or app upgrade |
 | `AlarmReceiver.java` | Periodic resurrection backstop |
 
