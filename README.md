@@ -1,3 +1,5 @@
+<img src="docs/icon-512.png" width="96" align="right" alt="App icon">
+
 # TV Network Tools
 
 **Automatically recovers your Android TV / Google TV device when Wi-Fi silently dies, and
